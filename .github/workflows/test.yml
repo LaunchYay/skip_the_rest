@@ -1,0 +1,37 @@
+name: test
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+    inputs:
+      publish: {description: Put it in the list of packs, type: boolean, default: false}
+permissions: {contents: write}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {swipl: ['latest', '9.0.4']}
+    container: 'swipl:${{ matrix.swipl }}'
+    steps:
+      - run: apt-get update -q && apt-get install -yq git
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -o pipefail
+          swipl --version | tee -a $GITHUB_STEP_SUMMARY
+          swipl -g "attach_packs, assertz(user:file_search_path(library, prolog)), consult('test/test_skip_the_rest.pl'), (test_skip_the_rest:test_skip_the_rest -> halt ; halt(1))" 2>&1 | tail -40 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
+          swipl -p library=prolog -g "use_module(library(skip_the_rest)), software_cost('Calendly',10,C), print(C), nl, software_total(['Calendly','Clockify','Help Scout'-2],10,S,O), print(S-O), nl, list_undefined, halt" 2>&1 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
+  publish:
+    needs: go
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    container: 'swipl:latest'
+    steps:
+      - run: apt-get update -q && apt-get install -yq git
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          git config --global user.name 'Skip The Rest' && git config --global user.email directory@skiptherest.com
+          git remote set-head origin main || true
+          swipl -g "use_module(library(prolog_pack)), (pack_publish('.', [interactive(false)]) -> halt ; halt(1))" < /dev/null 2>&1 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
