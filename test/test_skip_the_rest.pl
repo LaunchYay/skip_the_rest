@@ -7,9 +7,9 @@ test_skip_the_rest :- run_tests([skip_the_rest]).
 
 :- begin_tests(skip_the_rest).
 
-test(sum, true([C.tool, C.answer, C.amount, C.currency, C.plan]
-               == ['Calendly', sum, 120, 'USD', 'Standard'])) :-
-    software_cost("calendly", 10, C).
+test(sum, true(L == ['Calendly', sum, 120, 'USD', 'Standard'])) :-
+    software_cost("calendly", 10, C),
+    L = [C.tool, C.answer, C.amount, C.currency, C.plan].
 test(cents, true(A =:= 49.9)) :-
     software_cost('Clockify', 10, C), A = C.amount.
 test(next_size, true(P == 10)) :-
