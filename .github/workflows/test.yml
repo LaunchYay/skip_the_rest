@@ -9,7 +9,8 @@ jobs:
   go:
     runs-on: ubuntu-latest
     strategy:
-      matrix: {swipl: ['latest', '9.0.4']}
+      fail-fast: false
+      matrix: {swipl: ['latest', '9.2.9']}
     container: 'swipl:${{ matrix.swipl }}'
     steps:
       - run: apt-get update -q && apt-get install -yq git
@@ -18,7 +19,7 @@ jobs:
         run: |
           set -o pipefail
           swipl --version | tee -a $GITHUB_STEP_SUMMARY
-          swipl -g "attach_packs, assertz(user:file_search_path(library, prolog)), consult('test/test_skip_the_rest.pl'), (test_skip_the_rest:test_skip_the_rest -> halt ; halt(1))" 2>&1 | tail -40 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
+          swipl -p library=prolog -g "consult('test/test_skip_the_rest.pl'), (test_skip_the_rest:test_skip_the_rest -> halt ; halt(1))" 2>&1 | tail -40 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
           swipl -p library=prolog -g "use_module(library(skip_the_rest)), software_cost('Calendly',10,C), print(C), nl, software_total(['Calendly','Clockify','Help Scout'-2],10,S,O), print(S-O), nl, list_undefined, halt" 2>&1 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
   publish:
     needs: go
