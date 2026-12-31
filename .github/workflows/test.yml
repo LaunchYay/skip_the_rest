@@ -36,5 +36,5 @@ jobs:
           git config --global user.name 'Skip The Rest' && git config --global user.email directory@skiptherest.com
           git remote set-head origin main || true
           V=V$(sed -n "s/^version('\(.*\)')\.$/\1/p" pack.pl)
-          git tag -a "$V" -m "Release $V" && git push origin "$V" || true
+          git tag -f -a "$V" -m "Release $V" && git push -f origin "$V"
           swipl -g "use_module(library(prolog_pack)), (pack_publish('.', [interactive(false)]) -> halt ; halt(1))" < /dev/null 2>&1 | sed 's/^/    /' | tee -a $GITHUB_STEP_SUMMARY
