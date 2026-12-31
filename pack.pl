@@ -6,4 +6,4 @@ author('Skip The Rest', 'directory@skiptherest.com').
 packager('Skip The Rest', 'directory@skiptherest.com').
 maintainer('Skip The Rest', 'directory@skiptherest.com').
 home('https://skiptherest.com/guides/free-plans').
-requires(prolog >= '9.0.0').
+requires(prolog >= '9.2.0').
