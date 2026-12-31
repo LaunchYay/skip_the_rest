@@ -1,7 +1,7 @@
 :- module(test_skip_the_rest, [test_skip_the_rest/0]).
 :- use_module(library(plunit)).
 :- use_module(library(skip_the_rest)).
-:- use_module(library(csv)).
+:- use_module(library(aggregate)).
 
 test_skip_the_rest :- run_tests([skip_the_rest]).
 
@@ -18,7 +18,7 @@ test(no_sum, true([A, X] == [on_request, none])) :-
     software_cost('Zapier', 50, C), A = C.answer,
     ( get_dict(amount, C, X) -> true ; X = none ).
 test(free, true(N == 19)) :-
-    aggregate_all(count, (software_cost(_, 25, C), C.answer == free), N).
+    aggregate_all(count, (software_cost(_, 25, C), get_dict(answer, C, free)), N).
 test(all, true(N == 184)) :-
     aggregate_all(count, software(_), N).
 test(known, true) :- software('ZAPIER').
